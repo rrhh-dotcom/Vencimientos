@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentación y EPP del personal</title>
+<style>
+:root{--plane:#f4f5f7;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--ring:rgba(11,11,11,.10);
+--venc:#dc3c3d;--porv:#fbb315;--vig:#0aac23;--sin:#c4c7cc;--accent:#257de0;--accentw:#e8f1fc}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--plane);color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+h1{margin:0;font-size:24px;letter-spacing:-.01em}
+.sub{color:var(--ink2);margin:2px 0 0}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:3px;gap:2px}
+.seg button{font:inherit;border:0;background:none;padding:6px 11px;border-radius:7px;cursor:pointer;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seglab{color:var(--ink2);font-size:12px;margin-right:6px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.filters input,.filters select{font:inherit;padding:8px 10px;border:1px solid var(--ring);border-radius:8px;background:var(--surface);color:var(--ink)}
+.filters input{flex:1;min-width:220px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:12px;border:1px solid var(--ring);background:var(--accentw);color:#1757ac;border-radius:999px;padding:4px 10px;cursor:pointer}
+.chip:hover{background:#d6e7fb}
+.ghost{font:inherit;border:1px solid var(--ring);background:var(--surface);border-radius:8px;padding:8px 12px;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:14px 16px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+.kpi:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.kpi[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.kpi .v{display:block;font-size:30px;font-weight:650;line-height:1.1}
+.kpi .l{display:flex;align-items:center;gap:6px;color:var(--ink2);font-size:13px;margin-top:4px}
+.kpi .meter{position:absolute;left:0;bottom:0;height:4px;background:var(--c,#191919);transition:width .5s}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:16px 18px;min-width:0}
+.card h2{margin:0;font-size:15px}
+.card .hint{color:var(--ink2);font-size:12px;margin:2px 0 12px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media (max-width:900px){.c4,.c5,.c6,.c7,.c8{grid-column:span 12}.kpis{grid-template-columns:repeat(2,1fr)}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink2);margin-bottom:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+/* column chart */
+.cols{display:flex;align-items:flex-end;gap:6px;height:330px;border-bottom:1px solid var(--axis);position:relative;padding-top:18px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;cursor:pointer;position:relative;min-width:0}
+.col .bar{width:70%;max-width:38px;border-radius:4px 4px 0 0;background:var(--c);transition:height .45s cubic-bezier(.2,.7,.2,1),opacity .2s;min-height:0}
+.col .n{font-size:12px;color:var(--ink);margin-bottom:3px;font-variant-numeric:tabular-nums}
+.col:hover .bar,.col:focus .bar{filter:brightness(1.08);outline:2px solid var(--ink);outline-offset:1px}
+.col.sel .bar{outline:2px solid var(--ink);outline-offset:1px}
+.col.dim .bar{opacity:.3}
+.xlabs{display:flex;gap:6px;margin-top:6px}
+.xlabs div{flex:1;text-align:center;font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;min-width:0}
+/* stacked rows */
+.rows{display:flex;flex-direction:column;gap:9px}
+.row{display:grid;grid-template-columns:140px 1fr 30px;align-items:center;gap:10px}
+.row .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tot{text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums;font-size:12px}
+.stack{display:flex;height:22px;gap:2px}
+.seg2{background:var(--c);height:100%;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--lab,#fff);cursor:pointer;transition:width .45s cubic-bezier(.2,.7,.2,1),filter .15s;overflow:hidden;min-width:0}
+.seg2:first-child{border-radius:4px 2px 2px 4px}.seg2:last-child{border-radius:2px 4px 4px 2px}.seg2:only-child{border-radius:4px}
+.seg2:hover,.seg2:focus{filter:brightness(1.07);outline:2px solid var(--ink);outline-offset:1px}
+/* upcoming */
+.up{display:flex;flex-direction:column;gap:8px}
+.upi{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;padding:9px 10px;border:1px solid var(--ring);border-radius:10px;cursor:pointer;transition:background .15s}
+.upi:hover{background:#fafbfc}
+.cd{text-align:center;border-radius:8px;padding:6px 0;background:var(--bg);color:var(--fg)}
+.cd b{display:block;font-size:18px;line-height:1.1}
+.cd small{font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.upi .t{font-weight:600;font-size:13px}
+.upi .s{color:var(--ink2);font-size:12px}
+.prog{height:4px;background:var(--grid);border-radius:2px;margin-top:6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--c);border-radius:2px;transition:width .5s}
+.empty{color:var(--ink2);text-align:center;padding:24px 8px;font-size:13px}
+/* timeline */
+#tl{width:100%;display:block}
+#tl .ptlab{font-size:11px;fill:var(--ink2)}
+#tl circle{cursor:pointer;transition:r .15s}
+#tl circle:hover{r:8}
+/* table */
+.tablewrap{overflow:auto;max-height:560px;border-top:1px solid var(--grid)}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--grid)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);background:#fafbfc;position:sticky;top:0;cursor:pointer;white-space:nowrap;user-select:none}
+th .ar{opacity:.6}
+td.num,td.date{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.num{text-align:right}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:#fafbfc}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;white-space:nowrap}
+.tag .dot{width:8px;height:8px}
+.tt{position:fixed;pointer-events:none;background:#191919;color:#fff;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.4;max-width:260px;z-index:10;opacity:0;transition:opacity .12s;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.tt b{font-size:14px}
+.tt .mut{color:#bbb}
+footer{color:var(--ink2);font-size:12px;margin-top:18px}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--ring);margin:0 0 18px}
+.tab{font:inherit;font-size:15px;font-weight:600;border:0;background:none;padding:10px 14px;cursor:pointer;color:var(--ink2);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tab .badge{font-size:11px;font-weight:600;background:var(--grid);color:var(--ink);border-radius:999px;padding:1px 7px;margin-left:6px}
+.kpi.static{cursor:default}.kpi.static:hover{transform:none;box-shadow:none}
+.kpi .s2{display:block;color:var(--ink2);font-size:12px;margin-top:2px}
+.rec{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:9px 10px;border:1px solid var(--ring);border-radius:10px;cursor:pointer}
+.rec:hover{background:#fafbfc}
+.rec .t{font-weight:600;font-size:13px}.rec .s{color:var(--ink2);font-size:12px}
+.rec .ago{text-align:right;font-size:12px;color:var(--ink2);white-space:nowrap}
+.rec .ago b{display:block;font-size:17px;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div>
+  <h1>Documentación y EPP del personal</h1>
+  <p class="sub">Datos al 15/12/2026 · Hoy: <span id="hoy"></span></p>
+ </div>
+ <div><span id="winbox"><span class="seglab">Ventana de aviso</span><span class="seg" id="win"></span></span></div>
+</header>
+
+<nav class="tabs" role="tablist">
+ <button class="tab" role="tab" id="t-doc" data-tab="doc">Documentación<span class="badge" id="b-doc"></span></button>
+ <button class="tab" role="tab" id="t-epp" data-tab="epp">EPP · pedidos<span class="badge" id="b-epp"></span></button>
+</nav>
+<div id="tab-doc">
+<div class="filters">
+ <input id="q" type="search" placeholder="Buscar persona, documento o área…" aria-label="Buscar">
+ <select id="planta" aria-label="Planta"><option value="">Todas las plantas</option></select>
+ <select id="persona" aria-label="Persona"><option value="">Todas las personas</option></select>
+ <div class="chips" id="chips"></div>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="grid">
+ <section class="card c8">
+  <h2>Vencimientos por mes</h2>
+  <p class="hint">Próximos 12 meses. Tocá una barra para filtrar ese mes.</p>
+  <div class="legend" id="legMes"></div>
+  <div class="cols" id="cols"></div>
+  <div class="xlabs" id="xlabs"></div>
+ </section>
+ <section class="card c4">
+  <h2>Próximos vencimientos</h2>
+  <p class="hint">Los 6 más cercanos desde hoy.</p>
+  <div class="up" id="up"></div>
+ </section>
+
+ <section class="card c6">
+  <h2>Estado por planta</h2>
+  <p class="hint">Tocá un tramo para filtrar planta y estado.</p>
+  <div class="legend leg"></div>
+  <div class="rows" id="byPlanta"></div>
+ </section>
+ <section class="card c6">
+  <h2>Estado por persona</h2>
+  <p class="hint">Tocá un tramo para filtrar persona y estado.</p>
+  <div class="legend leg"></div>
+  <div class="rows" id="byPersona"></div>
+ </section>
+
+ <section class="card c12">
+  <h2>Línea de tiempo</h2>
+  <p class="hint">Cada punto es un documento con fecha de vencimiento. La línea marca hoy y la franja, la ventana de aviso.</p>
+  <div class="legend leg" data-skip="Sin fecha"></div>
+  <svg id="tl" role="img" aria-label="Línea de tiempo de vencimientos por persona"></svg>
+ </section>
+
+ <section class="card c12">
+  <h2>Detalle <span id="cnt" style="color:var(--ink2);font-weight:400"></span></h2>
+  <p class="hint">Tocá un encabezado para ordenar.</p>
+  <div class="tablewrap"><table>
+   <thead><tr id="thead"></tr></thead><tbody id="tb"></tbody>
+  </table><div class="empty" id="empty" hidden>No hay registros con estos filtros.</div></div>
+ </section>
+</div>
+</div>
+<div id="tab-epp" hidden>
+<div class="filters">
+ <input id="eq" type="search" placeholder="Buscar persona, elemento u observación…" aria-label="Buscar EPP">
+ <select id="eplanta" aria-label="Planta"><option value="">Todas las plantas</option></select>
+ <select id="epersona" aria-label="Persona"><option value="">Todas las personas</option></select>
+ <span class="seg" id="eper"></span>
+ <div class="chips" id="echips"></div>
+</div>
+<div class="kpis" id="ekpis"></div>
+<div class="grid">
+ <section class="card c8">
+  <h2>Pedidos por mes</h2>
+  <p class="hint">Cantidad de pedidos por mes, separados por planta. Tocá una barra para filtrar ese mes.</p>
+  <div class="legend" id="eleg"></div>
+  <div class="cols" id="ecols" style="height:260px"></div>
+  <div class="xlabs" id="exlabs"></div>
+ </section>
+ <section class="card c4">
+  <h2>Último pedido por persona</h2>
+  <p class="hint">Días desde el último pedido de EPP.</p>
+  <div class="up" id="erec"></div>
+ </section>
+ <section class="card c6">
+  <h2>Elementos más pedidos</h2>
+  <p class="hint">Cantidad de pedidos por tipo de EPP. Tocá una barra para filtrar.</p>
+  <div class="rows" id="etipo"></div>
+ </section>
+ <section class="card c6">
+  <h2>Pedidos por persona</h2>
+  <p class="hint">Tocá una barra para ver solo esa persona.</p>
+  <div class="rows" id="epers"></div>
+ </section>
+ <section class="card c12">
+  <h2>Historial de pedidos</h2>
+  <p class="hint">Cada punto es un pedido, en la fila de cada persona. Pasá el mouse para ver qué se pidió.</p>
+  <div class="legend" id="eleg2"></div>
+  <svg id="etl" role="img" aria-label="Historial de pedidos de EPP por persona" style="width:100%;display:block"></svg>
+ </section>
+ <section class="card c12">
+  <h2>Detalle <span id="ecnt" style="color:var(--ink2);font-weight:400"></span></h2>
+  <p class="hint">Tocá un encabezado para ordenar.</p>
+  <div class="tablewrap"><table>
+   <thead><tr id="ethead"></tr></thead><tbody id="etb"></tbody>
+  </table><div class="empty" id="eempty" hidden>No hay pedidos con estos filtros.</div></div>
+ </section>
+</div>
+<footer>En la hoja EPP no hay fechas de vencimiento cargadas: esta sección muestra el historial de pedidos.</footer>
+</div>
+<footer id="foot-doc">Vencido: fecha pasada · Por vencer: dentro de la ventana de aviso · Vigente: más allá de la ventana · Sin fecha: sin vencimiento cargado.</footer>
+</div>
+<div class="tt" id="tt" role="tooltip"></div>
+
+<script>
+const DATA=[{"n": "Alexandre Xifreu", "p": "Bunge Barcelona", "d": "Pase de puerto", "a": "", "c": "2026-06-25", "v": "2027-04-01", "m": "Presencial"}, {"n": "Alexandre Xifreu", "p": "Bunge Barcelona", "d": "Formación curso", "a": "Trabajos en altura", "c": "2024-06-28", "v": "2029-06-28", "m": "Presencial"}, {"n": "Alexandre Xifreu", "p": "Bunge Barcelona", "d": "Formación curso", "a": "Atmosferas explosivas", "c": "2024-01-30", "v": "2029-01-30", "m": "Presencial"}, {"n": "Alexandre Xifreu", "p": "Bunge Barcelona", "d": "Formación curso", "a": "Prevención de riesgos y mantenimiento mecánico", "c": "2023-09-29", "v": "2027-07-08", "m": "Online"}, {"n": "Alexandre Xifreu", "p": "Bunge Barcelona", "d": "Formación curso", "a": "Espacios confinados", "c": "2025-02-20", "v": "2028-02-20", "m": "Presencial"}, {"n": "Jeremias Isnardi", "p": "Bunge Barcelona", "d": "Formación curso", "a": "Atmosferas explosivas", "c": "2024-01-30", "v": "2028-01-30", "m": ""}, {"n": "Jeremias Isnardi", "p": "Bunge Barcelona", "d": "Formación curso", "a": "Prevención de riesgos y mantenimiento mecánico", "c": "2023-09-29", "v": "2027-10-30", "m": ""}, {"n": "Eric Gorisek", "p": "Bunge Barcelona", "d": "Formación curso", "a": "Prevención de riesgos y mantenimiento mecánico", "c": "2025-09-05", "v": "2028-10-30", "m": ""}, {"n": "Eric Gorisek", "p": "Bunge Barcelona", "d": "Formación curso", "a": "Trabajos en altura", "c": "2025-09-05", "v": "2028-10-30", "m": ""}, {"n": "Eric Gorisek", "p": "Bunge Barcelona", "d": "Documento", "a": "IRL - Registro de entrega de plan de prevención", "c": "2025-09-01", "v": "2027-01-15", "m": ""}, {"n": "Alexandre Xifreu", "p": "Bunge Barcelona", "d": "Documento", "a": "IRL - Registro de entrega de plan de prevención", "c": "2023-10-01", "v": "2027-01-15", "m": ""}, {"n": "Guillermo Krabbe", "p": "Bunge Barcelona", "d": "Documento", "a": "IRL - Registro de entrega de plan de prevención", "c": "2024-07-01", "v": "", "m": ""}, {"n": "Guillermo Krabbe", "p": "Bunge Argentina", "d": "Formación curso", "a": "Inducción a planta", "c": "2026-07-20", "v": "2027-07-20", "m": "Presencial"}, {"n": "Jose Moreyra", "p": "Bunge Argentina", "d": "Examen medico", "a": "Examen medico de ingreso", "c": "2026-07-15", "v": "2027-07-15", "m": ""}, {"n": "Guillermo Krabbe", "p": "Bunge Argentina", "d": "Examen medico", "a": "Examen medico de ingreso", "c": "2025-12-30", "v": "2027-01-05", "m": ""}, {"n": "Santiago Penocello", "p": "Bunge Argentina", "d": "Formación curso", "a": "Inducción a planta", "c": "2026-01-06", "v": "2027-01-06", "m": ""}, {"n": "Jose Moreyra", "p": "Bunge Argentina", "d": "Formación curso", "a": "Inducción a planta", "c": "2026-01-06", "v": "2027-01-06", "m": ""}, {"n": "Jose Moreyra", "p": "Cargill", "d": "Formación curso", "a": "Inducción a planta", "c": "2026-07-29", "v": "2027-07-29", "m": ""}, {"n": "Santiago Penocello", "p": "Cargill", "d": "Formación curso", "a": "Inducción a planta", "c": "2026-07-29", "v": "2027-07-29", "m": ""}, {"n": "Ezequiel Bengoechea", "p": "Cargill", "d": "Formación curso", "a": "Inducción a planta", "c": "2026-07-29", "v": "2027-07-29", "m": ""}, {"n": "Cynthia Mora", "p": "Cargill", "d": "Formación curso", "a": "Inducción a planta", "c": "2026-07-29", "v": "2027-07-29", "m": ""}, {"n": "Tomas Rago", "p": "Cargill", "d": "Formación curso", "a": "Inducción a planta", "c": "2026-07-29", "v": "2027-07-29", "m": ""}, {"n": "Facundo Martinezz", "p": "Cargill", "d": "Formación curso", "a": "Inducción a planta", "c": "2026-07-29", "v": "2027-07-29", "m": ""}, {"n": "Guillermo Krabbe", "p": "Cargill", "d": "Formación curso", "a": "Inducción a planta", "c": "2025-10-15", "v": "2027-10-09", "m": ""}, {"n": "Guillermo Krabbe", "p": "Cargill", "d": "", "a": "Inducción a planta", "c": "2026-10-09", "v": "2027-10-09", "m": ""}, {"n": "Eric Gorisek", "p": "Celanese", "d": "Documento", "a": "DURC", "c": "2026-01-08", "v": "2026-01-08", "m": ""}, {"n": "Felix. O Novillo", "p": "Cargill", "d": "Documento", "a": "Carnet de manipulación de alimentos", "c": "", "v": "2026-10-24", "m": ""}, {"n": "Ignacio Barrio", "p": "Cargill", "d": "Documento", "a": "Carnet de manipulación de alimentos", "c": "", "v": "2026-10-24", "m": ""}, {"n": "Nicolas Aguirre", "p": "Cargill", "d": "Documento", "a": "Carnet de manipulación de alimentos", "c": "", "v": "2029-11-02", "m": ""}, {"n": "Ignacio Barrio", "p": "Cargill", "d": "Documento", "a": "Libreta sanitaria", "c": "", "v": "2029-11-06", "m": ""}, {"n": "Nicolas Aguirre", "p": "Cargill", "d": "Documento", "a": "Libreta sanitaria", "c": "", "v": "2029-10-30", "m": ""}, {"n": "Felix. O Novillo", "p": "Cargill", "d": "Documento", "a": "Libreta sanitaria", "c": "2024-03-27", "v": "2027-03-27", "m": ""}, {"n": "Eric Gorisek", "p": "Celanese", "d": "Documento", "a": "DURC", "c": "2026-12-03", "v": "2027-08-06", "m": ""}];
+const ST={"Vencido":{c:"var(--venc)",lab:"#fff",bg:"#fde8e6",fg:"#a2201f"},"Por vencer":{c:"var(--porv)",lab:"#0b0b0b",bg:"#fff3d6",fg:"#7a4e00"},
+"Vigente":{c:"var(--vig)",lab:"#fff",bg:"#e3f4ea",fg:"#006c10"},"Sin fecha":{c:"var(--sin)",lab:"#0b0b0b",bg:"#eceef1",fg:"#55606c"}};
+const ESTADOS=Object.keys(ST);
+const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const pad=n=>String(n).padStart(2,"0");
+const now=new Date();const HOY=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+document.getElementById("hoy").textContent=pad(now.getDate())+"/"+pad(now.getMonth()+1)+"/"+now.getFullYear();
+const toUTC=s=>{const[a,b,c]=s.split("-").map(Number);return Date.UTC(a,b-1,c)};
+const fmt=s=>s?s.split("-").reverse().join("/"):"—";
+const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+DATA.forEach((r,i)=>{r.id=i;r.dias=r.v?Math.round((toUTC(r.v)-HOY)/864e5):null;r.mk=r.v?r.v.slice(0,7):null});
+
+const S={win:10,estado:"",planta:"",persona:"",mes:"",q:"",sortK:"dias",sortDir:1};
+const estado=r=>r.dias===null?"Sin fecha":r.dias<0?"Vencido":r.dias<=S.win?"Por vencer":"Vigente";
+
+/* tooltip */
+const tt=document.getElementById("tt");
+function showTT(ev,lines){tt.replaceChildren();lines.forEach((l,i)=>{const d=el(i===0?"b":"div",i>1?"mut":"",l);tt.appendChild(d);if(i===0)tt.appendChild(document.createElement("br"))});
+ tt.style.opacity=1;moveTT(ev)}
+function moveTT(ev){let x,y;if(ev.clientX!=null&&ev.type!=="focus"){x=ev.clientX;y=ev.clientY}else{const b=ev.target.getBoundingClientRect();x=b.left+b.width/2;y=b.top}
+ const w=tt.offsetWidth,h=tt.offsetHeight;tt.style.left=Math.min(window.innerWidth-w-8,Math.max(8,x+12))+"px";tt.style.top=Math.max(8,y-h-12)+"px"}
+function hideTT(){tt.style.opacity=0}
+function hover(node,fn){node.addEventListener("pointerenter",e=>showTT(e,fn()));node.addEventListener("pointermove",moveTT);node.addEventListener("pointerleave",hideTT);
+ node.addEventListener("focus",e=>showTT(e,fn()));node.addEventListener("blur",hideTT)}
+
+/* controls */
+const win=document.getElementById("win");
+[10,30,60,90].forEach(d=>{const b=el("button",null,d+" días");b.onclick=()=>{S.win=d;render()};b.dataset.d=d;win.appendChild(b)});
+const selP=document.getElementById("planta"),selN=document.getElementById("persona");
+[...new Set(DATA.map(r=>r.p))].sort().forEach(p=>selP.add(new Option(p,p)));
+[...new Set(DATA.map(r=>r.n))].sort((a,b)=>a.localeCompare(b,"es")).forEach(p=>selN.add(new Option(p,p)));
+selP.onchange=()=>{S.planta=selP.value;render()};selN.onchange=()=>{S.persona=selN.value;render()};
+document.getElementById("q").oninput=e=>{S.q=e.target.value.trim().toLowerCase();render()};
+document.querySelectorAll(".leg").forEach(l=>ESTADOS.filter(e=>e!==l.dataset.skip).forEach(e=>{const s=el("span");const i=el("i");i.style.setProperty("--c",ST[e].c);s.append(i,e);l.appendChild(s)}));
+
+function filt(skip=[]){return DATA.filter(r=>
+ (skip.includes("planta")||!S.planta||r.p===S.planta)&&(skip.includes("persona")||!S.persona||r.n===S.persona)&&
+ (skip.includes("estado")||!S.estado||estado(r)===S.estado)&&(skip.includes("mes")||!S.mes||r.mk===S.mes)&&
+ (!S.q||[r.n,r.p,r.d,r.a].join(" ").toLowerCase().includes(S.q)))}
+const mesLabel=k=>{const[y,m]=k.split("-");return MES[+m-1]+" "+y};
+
+function renderChips(){
+ const c=document.getElementById("chips");c.replaceChildren();
+ const add=(txt,clear)=>{const b=el("button","chip",txt+"  ✕");b.onclick=()=>{clear();render()};c.appendChild(b)};
+ if(S.estado)add("Estado: "+S.estado,()=>S.estado="");
+ if(S.mes)add("Mes: "+mesLabel(S.mes),()=>S.mes="");
+ if(S.planta)add("Planta: "+S.planta,()=>S.planta="");
+ if(S.persona)add("Persona: "+S.persona,()=>S.persona="");
+ if(S.estado||S.mes||S.planta||S.persona||S.q){const b=el("button","ghost","Limpiar todo");b.onclick=()=>{Object.assign(S,{estado:"",mes:"",planta:"",persona:"",q:""});document.getElementById("q").value="";render()};c.appendChild(b)}
+ selP.value=S.planta;selN.value=S.persona;
+ win.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===S.win));
+}
+
+function renderKpis(){
+ const base=filt(["estado"]);const k=document.getElementById("kpis");k.replaceChildren();
+ [["","Total",null],...ESTADOS.map(e=>[e,e,ST[e].c])].forEach(([key,lab,c])=>{
+  const n=key?base.filter(r=>estado(r)===key).length:base.length;
+  const b=el("button","kpi");b.setAttribute("aria-pressed",S.estado===key);
+  b.append(el("span","v",n));const l=el("span","l");if(c){const d=el("i","dot");d.style.setProperty("--c",c);l.appendChild(d)}
+  l.append(key==="Por vencer"?"Por vencer ("+S.win+" días)":lab);b.appendChild(l);
+  const m=el("i","meter");m.style.setProperty("--c",c||"#191919");m.style.width=(base.length?n/base.length*100:0)+"%";b.appendChild(m);
+  b.onclick=()=>{S.estado=S.estado===key?"":key;render()};k.appendChild(b)});
+}
+
+function renderMeses(){
+ const rows=filt(["mes"]).filter(r=>r.v);
+ const d=new Date(HOY);const keys=[];
+ for(let i=0;i<12;i++){const y=d.getUTCFullYear(),m=d.getUTCMonth()+i;const dt=new Date(Date.UTC(y,m,1));keys.push(dt.getUTCFullYear()+"-"+pad(dt.getUTCMonth()+1))}
+ const venc=rows.filter(r=>r.dias<0);
+ const buckets=[{k:"__v",lab:"Vencidos",items:venc}].concat(keys.map(k=>({k,lab:MES[+k.slice(5)-1]+(k.endsWith("-01")||k===keys[0]?" "+k.slice(2,4):""),items:rows.filter(r=>r.mk===k&&r.dias>=0)})));
+ const max=Math.max(1,...buckets.map(b=>b.items.length));
+ const cols=document.getElementById("cols"),xl=document.getElementById("xlabs");
+ const fresh=!cols.children.length;
+ if(fresh)buckets.forEach(()=>{const c=el("div","col");c.tabIndex=0;c.append(el("div","n"),el("div","bar"));cols.appendChild(c);xl.appendChild(el("div"))});
+ buckets.forEach((b,i)=>{
+  const c=cols.children[i],bar=c.lastChild,n=b.items.length;
+  const anyWin=b.items.some(r=>estado(r)==="Por vencer");
+  const color=b.k==="__v"?ST["Vencido"].c:anyWin?ST["Por vencer"].c:"var(--accent)";
+  bar.style.setProperty("--c",color);
+  requestAnimationFrame(()=>bar.style.height=(n/max*100)+"%");
+  c.firstChild.textContent=n||"";
+  c.classList.toggle("sel",S.mes===b.k||(b.k==="__v"&&S.estado==="Vencido"&&!S.mes));
+  c.classList.toggle("dim",!!S.mes&&S.mes!==b.k);
+  xl.children[i].textContent=b.lab;
+  c.onclick=c.onkeydown=e=>{if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ")return;e.preventDefault();
+   if(b.k==="__v"){S.mes="";S.estado=S.estado==="Vencido"?"":"Vencido"}else{S.mes=S.mes===b.k?"":b.k;if(S.estado==="Vencido")S.estado=""}render()};
+  c.onpointerenter=c.onfocus=null;
+  hover.bind(null);c._tt||(hover(c,()=>c._lines()),c._tt=1);
+  c._lines=()=>{const L=[n+" documento"+(n===1?"":"s"),b.k==="__v"?"Ya vencidos":mesLabel(b.k)];b.items.slice(0,6).forEach(r=>L.push(r.n+" · "+(r.a||r.d)+" · "+fmt(r.v)));if(n>6)L.push("y "+(n-6)+" más…");return L};
+ });
+ const lg=document.getElementById("legMes");if(!lg.children.length){[["Vencidos","var(--venc)"],["Con vencimientos en la ventana","var(--porv)"],["Resto","var(--accent)"]].forEach(([t,c])=>{const s=el("span"),i=el("i");i.style.setProperty("--c",c);s.append(i,t);lg.appendChild(s)})}
+}
+
+function renderStack(id,key,skip,setter){
+ const rows=filt(skip);const box=document.getElementById(id);box.replaceChildren();
+ const groups=[...new Set(rows.map(r=>r[key]))];
+ const data=groups.map(g=>{const it=rows.filter(r=>r[key]===g);const cnt={};ESTADOS.forEach(e=>cnt[e]=it.filter(r=>estado(r)===e).length);return{g,tot:it.length,cnt}})
+  .sort((a,b)=>(b.cnt["Vencido"]+b.cnt["Por vencer"])-(a.cnt["Vencido"]+a.cnt["Por vencer"])||b.tot-a.tot||a.g.localeCompare(b.g,"es"));
+ const max=Math.max(1,...data.map(d=>d.tot));
+ if(!data.length){box.appendChild(el("div","empty","Sin datos para estos filtros."));return}
+ data.forEach(d=>{
+  const row=el("div","row");row.append(el("div","nm",d.g));row.firstChild.title=d.g;
+  const st=el("div","stack");st.style.width=(d.tot/max*100)+"%";
+  ESTADOS.forEach(e=>{const n=d.cnt[e];if(!n)return;const s=el("div","seg2",n);s.tabIndex=0;
+   s.style.setProperty("--c",ST[e].c);s.style.setProperty("--lab",ST[e].lab);s.style.width="0%";s.style.flex="none";
+   requestAnimationFrame(()=>requestAnimationFrame(()=>s.style.width="calc("+(n/d.tot*100)+"% - 2px)"));
+   hover(s,()=>[n+" · "+e,d.g,Math.round(n/d.tot*100)+"% de sus documentos"]);
+   s.onclick=s.onkeydown=ev=>{if(ev.type==="keydown"&&ev.key!=="Enter"&&ev.key!==" ")return;ev.preventDefault();hideTT();setter(d.g);S.estado=e;render()};
+   st.appendChild(s)});
+  row.append(st,el("div","tot",d.tot));box.appendChild(row)});
+}
+
+function renderUp(){
+ const rows=filt(["estado"]).filter(r=>r.dias!==null&&r.dias>=0).sort((a,b)=>a.dias-b.dias).slice(0,6);
+ const box=document.getElementById("up");box.replaceChildren();
+ if(!rows.length){box.appendChild(el("div","empty","No hay vencimientos futuros con estos filtros."));return}
+ rows.forEach(r=>{const e=estado(r),s=ST[e];const it=el("div","upi");it.tabIndex=0;
+  const cd=el("div","cd");cd.style.setProperty("--bg",s.bg);cd.style.setProperty("--fg",s.fg);cd.append(el("b",null,r.dias),el("small",null,r.dias===1?"día":"días"));
+  const tx=el("div");tx.append(el("div","t",r.n),el("div","s",(r.a||r.d)+" · "+r.p),el("div","s","Vence "+fmt(r.v)));
+  const pg=el("div","prog"),pi=el("i");pi.style.setProperty("--c",s.c);pi.style.width="0%";pg.appendChild(pi);tx.appendChild(pg);
+  const span=r.c?Math.max(1,(toUTC(r.v)-toUTC(r.c))/864e5):365;requestAnimationFrame(()=>pi.style.width=Math.min(100,Math.max(2,(1-r.dias/span)*100))+"%");
+  hover(it,()=>[r.dias+" días restantes",r.n+" · "+r.p,(r.d||"")+(r.a?" · "+r.a:""),"Barra: tiempo transcurrido desde la última carga"]);
+  it.onclick=()=>{S.persona=r.n;render()};
+  it.append(cd,tx);box.appendChild(it)});
+}
+
+function renderTimeline(){
+ const svg=document.getElementById("tl");const rows=filt().filter(r=>r.v);
+ const people=[...new Set(rows.map(r=>r.n))].sort((a,b)=>a.localeCompare(b,"es"));
+ const W=svg.clientWidth||1100,L=150,R=20,T=24,rowH=26,H=T+Math.max(1,people.length)*rowH+28;
+ svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("height",H);svg.replaceChildren();
+ const NS="http://www.w3.org/2000/svg",mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+ if(!rows.length){const t=mk("text",{x:W/2,y:40,"text-anchor":"middle",class:"ptlab"});t.textContent="Sin documentos con fecha para estos filtros.";svg.appendChild(t);return}
+ const ts=rows.map(r=>toUTC(r.v));let lo=Math.min(HOY,...ts),hi=Math.max(HOY,...ts);
+ lo=Date.UTC(new Date(lo).getUTCFullYear(),0,1);hi=Date.UTC(new Date(hi).getUTCFullYear()+1,0,1);
+ const x=t=>L+(t-lo)/(hi-lo)*(W-L-R);
+ for(let y=new Date(lo).getUTCFullYear();y<=new Date(hi).getUTCFullYear();y++){const xx=x(Date.UTC(y,0,1));
+  svg.appendChild(mk("line",{x1:xx,x2:xx,y1:T-6,y2:H-24,stroke:"var(--grid)"}));if(xx<W-R-30){const t=mk("text",{x:xx+4,y:H-8,class:"ptlab"});t.textContent=y;svg.appendChild(t)}}
+ const xw=x(HOY+S.win*864e5);
+ svg.appendChild(mk("rect",{x:x(HOY),y:T-6,width:Math.max(2,xw-x(HOY)),height:H-24-(T-6),fill:"#fbb315","fill-opacity":.18}));
+ svg.appendChild(mk("line",{x1:x(HOY),x2:x(HOY),y1:T-10,y2:H-24,stroke:"#191919","stroke-width":1.5}));
+ const ht=mk("text",{x:x(HOY)+4,y:T-10,class:"ptlab"});ht.textContent="Hoy";ht.setAttribute("fill","#191919");svg.appendChild(ht);
+ people.forEach((p,i)=>{const cy=T+i*rowH+rowH/2;
+  svg.appendChild(mk("line",{x1:L,x2:W-R,y1:cy,y2:cy,stroke:"var(--grid)","stroke-dasharray":"2 4"}));
+  const t=mk("text",{x:L-10,y:cy+4,"text-anchor":"end",class:"ptlab"});t.textContent=p;t.style.cursor="pointer";t.onclick=()=>{S.persona=S.persona===p?"":p;render()};svg.appendChild(t);
+  rows.filter(r=>r.n===p).forEach((r,j,arr)=>{const e=estado(r);
+   const dupe=arr.filter((o,k)=>k<j&&Math.abs(toUTC(o.v)-toUTC(r.v))<20*864e5).length;
+   const c=mk("circle",{cx:x(toUTC(r.v)),cy:cy+(dupe?(dupe%2?-5:5):0),r:6,fill:ST[e].c,stroke:"#fff","stroke-width":2,tabindex:0});
+   hover(c,()=>[fmt(r.v)+" · "+e,r.n+" · "+r.p,(r.d||"")+(r.a?" · "+r.a:""),r.dias<0?"Venció hace "+(-r.dias)+" días":"Faltan "+r.dias+" días"]);
+   c.onclick=()=>{S.persona=r.n;render()};svg.appendChild(c)})});
+}
+
+const COLS=[["n","Nombre y Apellido"],["p","Planta"],["d","Documento"],["a","Área / Formación"],["c","Última carga"],["v","Vencimiento"],["m","Modalidad"],["dias","Días"],["e","Estado"]];
+function renderTable(){
+ const th=document.getElementById("thead");th.replaceChildren();
+ COLS.forEach(([k,l])=>{const h=el("th",null,l+" ");if(S.sortK===k)h.appendChild(el("span","ar",S.sortDir>0?"▲":"▼"));h.onclick=()=>{S.sortDir=S.sortK===k?-S.sortDir:1;S.sortK=k;renderTable()};th.appendChild(h)});
+ const val=(r,k)=>k==="e"?ESTADOS.indexOf(estado(r)):r[k];
+ const rows=filt().sort((a,b)=>{const x=val(a,S.sortK),y=val(b,S.sortK);
+  if(x===null||x==="")return 1;if(y===null||y==="")return -1;return(typeof x==="number"?x-y:String(x).localeCompare(String(y),"es"))*S.sortDir});
+ const tb=document.getElementById("tb");tb.replaceChildren();
+ rows.forEach(r=>{const tr=el("tr");const e=estado(r);
+  [[r.n],[r.p],[r.d||"—"],[r.a||"—"],[fmt(r.c),"date"],[fmt(r.v),"date"],[r.m||"—"],[r.dias===null?"—":r.dias,"num"]].forEach(([v,c])=>tr.appendChild(el("td",c,v)));
+  const td=el("td"),tg=el("span","tag"),d=el("i","dot");d.style.setProperty("--c",ST[e].c);tg.style.color=ST[e].fg;tg.append(d,e);td.appendChild(tg);tr.appendChild(td);tb.appendChild(tr)});
+ document.getElementById("empty").hidden=rows.length>0;
+ document.getElementById("cnt").textContent="· "+rows.length+" de "+DATA.length;
+}
+
+function render(){renderChips();renderKpis();renderMeses();renderUp();
+ renderStack("byPlanta","p",["planta","estado"],g=>S.planta=g);
+ renderStack("byPersona","n",["persona","estado"],g=>S.persona=g);
+ renderTimeline();renderTable()}
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(renderTimeline,120)});
+render();
+
+/* ================= EPP ================= */
+const EPP=[{"n": "Sergio Salomón", "p": "Glucovil", "t": "GUANTES", "d": "De latex descartables", "q": "1 caja", "f": "2025-09-01", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "GUANTES", "d": "Con baño de nitrilo", "q": "12 pares", "f": "2025-09-01", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "MAMELUCO", "d": "Químicos", "q": "4 unidades", "f": "2025-09-01", "v": "", "o": ""}, {"n": "Damián Esquivel", "p": "Ramallo", "t": "PANTALON", "d": "", "q": "2 unidades", "f": "2025-09-25", "v": "", "o": ""}, {"n": "Damián Esquivel", "p": "Ramallo", "t": "BORCEGOS", "d": "", "q": "1 par", "f": "2025-09-25", "v": "", "o": ""}, {"n": "Eric Emanuel Gorisek", "p": "Celanese", "t": "PANTALON", "d": "", "q": "2 unidades", "f": "2025-09-26", "v": "", "o": ""}, {"n": "Eric Emanuel Gorisek", "p": "Celanese", "t": "CAMISA", "d": "", "q": "2 unidades", "f": "2025-09-26", "v": "", "o": ""}, {"n": "Eric Emanuel Gorisek", "p": "Celanese", "t": "BUZO", "d": "", "q": "2 unidades", "f": "2025-09-26", "v": "", "o": ""}, {"n": "Leandro Arballo", "p": "Ramallo", "t": "MENTONERA", "d": "", "q": "1 unidad", "f": "2025-10-23", "v": "", "o": ""}, {"n": "Leandro Arballo", "p": "Ramallo", "t": "ARNES PARA CASCO", "d": "", "q": "1 unidad", "f": "2025-10-23", "v": "", "o": ""}, {"n": "Leandro Arballo", "p": "Ramallo", "t": "CASCO", "d": "", "q": "1 unidad", "f": "2025-10-23", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "GUANTES", "d": "De latex descartables", "q": "1 caja", "f": "2025-10-28", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "GUANTES", "d": "Con baño de nitrilo", "q": "12 pares", "f": "2025-10-28", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "MAMELUCO", "d": "Descartables blancos", "q": "6 unidades", "f": "2025-10-28", "v": "", "o": ""}, {"n": "Eric Emanuel Gorisek", "p": "Celanese", "t": "CAMPERA", "d": "De abrigo", "q": "1 unidad", "f": "2025-11-13", "v": "", "o": ""}, {"n": "Eric Emanuel Gorisek", "p": "Celanese", "t": "CAMPERA", "d": "De algodón", "q": "1 unidad", "f": "2025-11-13", "v": "", "o": ""}, {"n": "Eric Emanuel Gorisek", "p": "Celanese", "t": "GUANTES", "d": "Anti cortes", "q": "9 unidades", "f": "2025-11-13", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "BORCEGOS", "d": "", "q": "2 pares", "f": "2025-11-26", "v": "", "o": "para Barrio y Novillo"}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "PANTALON", "d": "", "q": "mínimo 3", "f": "2025-11-26", "v": "", "o": "para Barrio, Novillo y Salomón"}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "REMERA", "d": "", "q": "mínimo 3", "f": "2025-11-26", "v": "", "o": "para Barrio, Novillo y Salomón"}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "GUANTES", "d": "de latex", "q": "1 caja", "f": "2026-01-06", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "GUANTES", "d": "con baño de nitrilo", "q": "6 pares", "f": "2026-01-06", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "MAMELUCO", "d": "descartables blancos", "q": "6 unidades", "f": "2026-01-06", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "P. AUDITIVOS", "d": "endoaural con cordel", "q": "3 unidades", "f": "2026-01-06", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "SORDINA P/ CASCO", "d": "", "q": "2 unidades", "f": "2026-01-06", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "CASCO", "d": "", "q": "1 unidad", "f": "2026-01-06", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "LENTES/ ANTIPARRAS", "d": "", "q": "2 unidades", "f": "2026-01-06", "v": "", "o": ""}, {"n": "Leandro Arballo", "p": "Ramallo", "t": "CAMISA", "d": "", "q": "2 unidades", "f": "2026-01-21", "v": "", "o": ""}, {"n": "Leandro Arballo", "p": "Ramallo", "t": "PANTALON", "d": "", "q": "2 unidades", "f": "2026-01-21", "v": "", "o": ""}, {"n": "Leandro Arballo", "p": "Ramallo", "t": "ARNES PARA CASCO", "d": "", "q": "1 unidad", "f": "2026-01-21", "v": "", "o": ""}, {"n": "Damián Esquivel", "p": "Ramallo", "t": "REMERA", "d": "chomba", "q": "2 unidades", "f": "2026-01-29", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "MENTONERA", "d": "", "q": "3 unidades", "f": "2026-02-11", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "GUANTES", "d": "de latex descartables", "q": "1 caja", "f": "2026-02-11", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "GUANTES", "d": "con baño de nitrilo", "q": "7 unidades", "f": "2026-02-11", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "MAMELUCO", "d": "descartables blancos", "q": "3 unidades", "f": "2026-02-11", "v": "", "o": ""}, {"n": "José Moreyra", "p": "Glucovil", "t": "GUANTES", "d": "de latex descartables", "q": "1 caja", "f": "2026-02-23", "v": "", "o": ""}, {"n": "José Moreyra", "p": "Glucovil", "t": "GUANTES", "d": "tactil roguant", "q": "7 unidades", "f": "2026-02-23", "v": "", "o": ""}, {"n": "José Moreyra", "p": "Glucovil", "t": "MAMELUCO", "d": "blanco", "q": "3 unidades", "f": "2026-02-23", "v": "", "o": ""}, {"n": "José Moreyra", "p": "Glucovil", "t": "MAMELUCO", "d": "quimicos descartables", "q": "3 unidades", "f": "2026-02-23", "v": "", "o": ""}, {"n": "José Moreyra", "p": "Glucovil", "t": "CASCO", "d": "color verde", "q": "2 unidades", "f": "2026-02-23", "v": "", "o": ""}, {"n": "José Moreyra", "p": "Glucovil", "t": "SORDINA P/ CASCO", "d": "", "q": "1 unidad", "f": "2026-02-23", "v": "", "o": ""}, {"n": "José Moreyra", "p": "Glucovil", "t": "MENTONERA", "d": "", "q": "3 unidades", "f": "2026-02-23", "v": "", "o": ""}, {"n": "Leandro Arballo", "p": "Ramallo", "t": "BORCEGOS", "d": "", "q": "1 par", "f": "2026-03-11", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "GUANTES", "d": "con baño de nitrilo", "q": "12 unidades", "f": "2026-03-25", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "GUANTES", "d": "de latex", "q": "1 caja", "f": "2026-03-25", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "SORDINA P/ CASCO", "d": "", "q": "1 par", "f": "2026-03-25", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "MAMELUCO", "d": "blancos descartables", "q": "6 unidades", "f": "2026-03-25", "v": "", "o": ""}, {"n": "Sergio Salomón", "p": "Glucovil", "t": "MAMELUCO", "d": "quimicos amarillos", "q": "2 unidades", "f": "2026-03-25", "v": "", "o": ""}, {"n": "Leandro Arballo", "p": "Ramallo", "t": "CAMPERA", "d": "termica", "q": "1 unidad", "f": "2026-04-09", "v": "", "o": ""}, {"n": "Eric Emanuel Gorisek", "p": "Celanese", "t": "GUANTES", "d": "antigolpes", "q": "1 par", "f": "2026-05-11", "v": "", "o": ""}, {"n": "Eric Emanuel Gorisek", "p": "Celanese", "t": "BORCEGOS", "d": "de seguridad", "q": "1 par", "f": "2026-05-11", "v": "", "o": ""}, {"n": "Eric Emanuel Gorisek", "p": "Celanese", "t": "CANDADO", "d": "", "q": "1 unidad", "f": "2026-05-11", "v": "", "o": ""}, {"n": "Eric Emanuel Gorisek", "p": "Celanese", "t": "GUANTES", "d": "anticortes", "q": "12 unidades", "f": "2026-05-11", "v": "", "o": ""}];
+const PC=["#257de0","#f47230","#00b894","#f2a600","#ee7fac","#008a17","#6a4ce2","#ec4647"];
+const PLANTAS=[...new Set(EPP.map(r=>r.p))].sort();
+const pcol=p=>PC[PLANTAS.indexOf(p)]||"#999";
+EPP.forEach((r,i)=>{r.id=i;r.mk=r.f.slice(0,7);r.ago=Math.round((HOY-toUTC(r.f))/864e5)});
+const E={q:"",planta:"",persona:"",tipo:"",mes:"",per:0,sortK:"f",sortDir:-1};
+const eper=document.getElementById("eper");
+[[0,"Todo"],[12,"12 meses"],[6,"6 meses"],[3,"3 meses"]].forEach(([m,l])=>{const b=el("button",null,l);b.dataset.m=m;b.onclick=()=>{E.per=m;E.mes="";renderEpp()};eper.appendChild(b)});
+const eP=document.getElementById("eplanta"),eN=document.getElementById("epersona");
+PLANTAS.forEach(p=>eP.add(new Option(p,p)));
+[...new Set(EPP.map(r=>r.n))].sort((a,b)=>a.localeCompare(b,"es")).forEach(p=>eN.add(new Option(p,p)));
+eP.onchange=()=>{E.planta=eP.value;renderEpp()};eN.onchange=()=>{E.persona=eN.value;renderEpp()};
+document.getElementById("eq").oninput=e=>{E.q=e.target.value.trim().toLowerCase();renderEpp()};
+[document.getElementById("eleg"),document.getElementById("eleg2")].forEach(l=>PLANTAS.forEach(p=>{const s=el("span"),i=el("i");i.style.setProperty("--c",pcol(p));s.append(i,p);l.appendChild(s)}));
+function efilt(skip=[]){const lim=E.per?HOY-E.per*30.44*864e5:-Infinity;return EPP.filter(r=>toUTC(r.f)>=lim&&
+ (skip.includes("planta")||!E.planta||r.p===E.planta)&&(skip.includes("persona")||!E.persona||r.n===E.persona)&&
+ (skip.includes("tipo")||!E.tipo||r.t===E.tipo)&&(skip.includes("mes")||!E.mes||r.mk===E.mes)&&
+ (!E.q||[r.n,r.p,r.t,r.d,r.o].join(" ").toLowerCase().includes(E.q)))}
+function eChips(){const c=document.getElementById("echips");c.replaceChildren();
+ const add=(t,f)=>{const b=el("button","chip",t+"  ✕");b.onclick=()=>{f();renderEpp()};c.appendChild(b)};
+ if(E.tipo)add("Elemento: "+E.tipo,()=>E.tipo="");if(E.mes)add("Mes: "+mesLabel(E.mes),()=>E.mes="");
+ if(E.planta)add("Planta: "+E.planta,()=>E.planta="");if(E.persona)add("Persona: "+E.persona,()=>E.persona="");
+ if(E.tipo||E.mes||E.planta||E.persona||E.q||E.per){const b=el("button","ghost","Limpiar todo");b.onclick=()=>{Object.assign(E,{q:"",planta:"",persona:"",tipo:"",mes:"",per:0});document.getElementById("eq").value="";renderEpp()};c.appendChild(b)}
+ eP.value=E.planta;eN.value=E.persona;eper.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.m===E.per))}
+function eKpis(rows){const k=document.getElementById("ekpis");k.replaceChildren();
+ const last=rows.reduce((m,r)=>r.f>m?r.f:m,"");
+ const top=Object.entries(rows.reduce((a,r)=>(a[r.t]=(a[r.t]||0)+1,a),{})).sort((a,b)=>b[1]-a[1])[0];
+ [[rows.length,"Pedidos",null],[new Set(rows.map(r=>r.n)).size,"Personas",null],[new Set(rows.map(r=>r.p)).size,"Plantas",null],
+  [top?top[0]:"—","Elemento más pedido",top?top[1]+" pedidos":""],[last?fmt(last):"—","Último pedido",last?"hace "+Math.round((HOY-toUTC(last))/864e5)+" días":""]]
+ .forEach(([v,l,s2])=>{const b=el("div","kpi static");const vv=el("span","v",v);if(String(v).length>8)vv.style.fontSize="20px";b.append(vv,el("span","l",l));if(s2)b.appendChild(el("span","s2",s2));k.appendChild(b)})}
+function eMeses(){const rows=efilt(["mes"]);const cols=document.getElementById("ecols"),xl=document.getElementById("exlabs");cols.replaceChildren();xl.replaceChildren();
+ if(!rows.length){cols.appendChild(el("div","empty","Sin pedidos."));return}
+ const mn=rows.reduce((m,r)=>r.mk<m?r.mk:m,"9"),now=new Date(HOY);const keys=[];
+ let [y,m]=mn.split("-").map(Number);const ey=now.getUTCFullYear(),em=now.getUTCMonth()+1;
+ while(y<ey||(y===ey&&m<=em)){keys.push(y+"-"+pad(m));m++;if(m>12){m=1;y++}}
+ const max=Math.max(1,...keys.map(k=>rows.filter(r=>r.mk===k).length));
+ keys.forEach((k,i)=>{const it=rows.filter(r=>r.mk===k);const c=el("div","col");c.tabIndex=0;
+  c.appendChild(el("div","n",it.length||""));const st=el("div");st.style.cssText="width:70%;max-width:34px;display:flex;flex-direction:column-reverse;gap:2px;height:0;transition:height .45s cubic-bezier(.2,.7,.2,1)";
+  PLANTAS.forEach(p=>{const n=it.filter(r=>r.p===p).length;if(!n)return;const sg=el("div");sg.style.cssText="background:"+pcol(p)+";flex:"+n+" 1 0;border-radius:2px";st.appendChild(sg)});
+  if(st.lastChild)st.lastChild.style.borderRadius="4px 4px 2px 2px";
+  c.appendChild(st);requestAnimationFrame(()=>requestAnimationFrame(()=>st.style.height=(it.length/max*100)+"%"));
+  c.classList.toggle("sel",E.mes===k);if(E.mes&&E.mes!==k)st.style.opacity=.3;
+  hover(c,()=>{const L=[it.length+" pedido"+(it.length===1?"":"s"),mesLabel(k)];PLANTAS.forEach(p=>{const n=it.filter(r=>r.p===p).length;if(n)L.push(p+": "+n)});return L});
+  c.onclick=c.onkeydown=e=>{if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ")return;e.preventDefault();hideTT();E.mes=E.mes===k?"":k;renderEpp()};
+  cols.appendChild(c);const [yy,mm]=k.split("-");xl.appendChild(el("div",null,(keys.length>14&&i%2)?"":MES[+mm-1]+(mm==="01"||i===0?" "+yy.slice(2):"")))})}
+function eBars(id,key,skip,onPick,color){const rows=efilt(skip);const box=document.getElementById(id);box.replaceChildren();
+ const g=Object.entries(rows.reduce((a,r)=>(a[r[key]]=(a[r[key]]||[]).concat(r),a),{})).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0],"es"));
+ if(!g.length){box.appendChild(el("div","empty","Sin datos."));return}
+ const max=g[0][1].length,sel=key==="t"?E.tipo:E.persona;
+ g.forEach(([name,it])=>{const row=el("div","row");row.append(el("div","nm",name));row.firstChild.title=name;
+  const st=el("div","stack");st.style.width="0%";st.style.transition="width .45s cubic-bezier(.2,.7,.2,1)";
+  PLANTAS.forEach(p=>{const n=it.filter(r=>r.p===p).length;if(!n)return;const s=el("div","seg2",n>1||it.length<3?n:"");s.style.setProperty("--c",pcol(p));s.style.setProperty("--lab","#0b0b0b");s.style.flex=n+" 1 0";s.tabIndex=0;
+   hover(s,()=>[n+" pedido"+(n===1?"":"s"),name,p]);s.onclick=s.onkeydown=e=>{if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ")return;e.preventDefault();hideTT();onPick(name);renderEpp()};st.appendChild(s)});
+  if(sel&&sel!==name)st.style.opacity=.35;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>st.style.width=(it.length/max*100)+"%"));
+  row.append(st,el("div","tot",it.length));box.appendChild(row)})}
+function eRec(){const rows=efilt(["persona"]);const box=document.getElementById("erec");box.replaceChildren();
+ const by={};rows.forEach(r=>{if(!by[r.n]||r.f>by[r.n].f)by[r.n]=r});
+ const list=Object.values(by).sort((a,b)=>a.ago-b.ago);
+ if(!list.length){box.appendChild(el("div","empty","Sin pedidos."));return}
+ list.forEach(r=>{const items=rows.filter(x=>x.n===r.n&&x.f===r.f).map(x=>x.t.toLowerCase());
+  const it=el("div","rec");it.tabIndex=0;const a=el("div");a.append(el("div","t",r.n),el("div","s",r.p+" · "+fmt(r.f)),el("div","s",[...new Set(items)].join(", ")));
+  const b=el("div","ago");b.append(el("b",null,r.ago),"días");const dot=el("i","dot");dot.style.setProperty("--c",pcol(r.p));dot.style.display="inline-block";dot.style.marginRight="6px";a.firstChild.prepend(dot);
+  it.append(a,b);it.onclick=()=>{E.persona=E.persona===r.n?"":r.n;renderEpp()};if(E.persona&&E.persona!==r.n)it.style.opacity=.45;box.appendChild(it)})}
+function eTimeline(){const svg=document.getElementById("etl");const rows=efilt();
+ const people=[...new Set(rows.map(r=>r.n))].sort((a,b)=>a.localeCompare(b,"es"));
+ const W=svg.clientWidth||1100,L=160,R=20,T=14,rowH=30,H=T+Math.max(1,people.length)*rowH+28;
+ svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("height",H);svg.replaceChildren();
+ const NS="http://www.w3.org/2000/svg",mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+ if(!rows.length)return;
+ const ts=rows.map(r=>toUTC(r.f));let lo=Math.min(...ts),hi=HOY;const d0=new Date(lo);lo=Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth(),1);
+ const PADX=18,x=t=>L+PADX+(t-lo)/(hi-lo)*(W-L-R-PADX);
+ let d=new Date(lo);while(d.getTime()<=hi){const xx=x(d.getTime());svg.appendChild(mk("line",{x1:xx,x2:xx,y1:T-4,y2:H-24,stroke:"var(--grid)"}));
+  if(xx<W-R-24){const t=mk("text",{x:xx+3,y:H-8,class:"ptlab"});t.textContent=MES[d.getUTCMonth()]+(d.getUTCMonth()===0||d.getTime()===lo?" "+String(d.getUTCFullYear()).slice(2):"");svg.appendChild(t)}
+  d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1))}
+ svg.appendChild(mk("line",{x1:x(HOY),x2:x(HOY),y1:T-4,y2:H-24,stroke:"#191919","stroke-width":1.5}));
+ people.forEach((p,i)=>{const cy=T+i*rowH+rowH/2;svg.appendChild(mk("line",{x1:L,x2:W-R,y1:cy,y2:cy,stroke:"var(--grid)","stroke-dasharray":"2 4"}));
+  const t=mk("text",{x:L-10,y:cy+4,"text-anchor":"end",class:"ptlab"});t.textContent=p;t.style.cursor="pointer";t.onclick=()=>{E.persona=E.persona===p?"":p;renderEpp()};svg.appendChild(t);
+  const byDate={};rows.filter(r=>r.n===p).forEach(r=>(byDate[r.f]=byDate[r.f]||[]).push(r));
+  Object.entries(byDate).forEach(([f,it])=>{const c=mk("circle",{cx:x(toUTC(f)),cy,r:Math.min(12,5+it.length*1.5),fill:pcol(it[0].p),"fill-opacity":.9,stroke:"#fff","stroke-width":2,tabindex:0});
+   hover(c,()=>[fmt(f)+" · "+it.length+" ítem"+(it.length===1?"":"s"),p+" · "+it[0].p].concat(it.map(r=>r.t.toLowerCase()+(r.d?" ("+r.d+")":"")+(r.q?" · "+r.q:""))));
+   c.onclick=()=>{E.mes=E.mes===f.slice(0,7)?"":f.slice(0,7);renderEpp()};svg.appendChild(c)})})}
+const ECOLS=[["f","Fecha de pedido"],["n","Nombre y Apellido"],["p","Planta"],["t","Elemento"],["d","Descripción"],["q","Cantidad"],["o","Observaciones"]];
+function eTable(){const th=document.getElementById("ethead");th.replaceChildren();
+ ECOLS.forEach(([k,l])=>{const h=el("th",null,l+" ");if(E.sortK===k)h.appendChild(el("span","ar",E.sortDir>0?"▲":"▼"));h.onclick=()=>{E.sortDir=E.sortK===k?-E.sortDir:1;E.sortK=k;eTable()};th.appendChild(h)});
+ const rows=efilt().sort((a,b)=>{const x=a[E.sortK],y=b[E.sortK];if(!x)return 1;if(!y)return -1;return String(x).localeCompare(String(y),"es",{numeric:true})*E.sortDir||b.f.localeCompare(a.f)});
+ const tb=document.getElementById("etb");tb.replaceChildren();
+ rows.forEach(r=>{const tr=el("tr");[[fmt(r.f),"date"],[r.n],[r.p],[r.t],[r.d||"—"],[r.q||"—"],[r.o||"—"]].forEach(([v,c],i)=>{const td=el("td",c,v);if(i===2){const d=el("i","dot");d.style.setProperty("--c",pcol(r.p));d.style.display="inline-block";d.style.marginRight="6px";td.prepend(d)}tr.appendChild(td)});tb.appendChild(tr)});
+ document.getElementById("eempty").hidden=rows.length>0;document.getElementById("ecnt").textContent="· "+rows.length+" de "+EPP.length}
+function renderEpp(){eChips();eKpis(efilt());eMeses();eRec();
+ eBars("etipo","t",["tipo"],n=>E.tipo=E.tipo===n?"":n);eBars("epers","n",["persona"],n=>E.persona=E.persona===n?"":n);
+ eTimeline();eTable()}
+
+/* tabs */
+function setTab(t){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+ document.getElementById("tab-doc").hidden=t!=="doc";document.getElementById("foot-doc").hidden=t!=="doc";document.getElementById("tab-epp").hidden=t!=="epp";
+ document.getElementById("winbox").style.visibility=t==="doc"?"visible":"hidden";
+ if(location.hash!=="#"+t)history.replaceState(null,"","#"+t);
+ if(t==="epp")renderEpp();else renderTimeline()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+document.getElementById("b-doc").textContent=DATA.length;document.getElementById("b-epp").textContent=EPP.length;
+window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!document.getElementById("tab-epp").hidden)eTimeline()},120)});
+setTab(location.hash==="#epp"?"epp":"doc");
+</script>
+</body>
+</html>
